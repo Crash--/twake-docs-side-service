@@ -1,0 +1,39 @@
+import { z } from 'zod'
+
+const positiveInt = z.coerce.number().int().positive()
+
+const schema = z.object({
+  RABBITMQ_URL: z.string().min(1),
+  RABBITMQ_PREFETCH: positiveInt.default(4),
+  DATABASE_URL: z.string().min(1),
+
+  /** Base URL of the Docs backend, reached directly, never through its front */
+  DOCS_URL: z.string().url(),
+  /** One of the SERVER_TO_SERVER_API_TOKENS of Docs */
+  DOCS_TOKEN: z.string().min(1),
+
+  /** Slug written in the cozyMetadata of the pointers: our own writes */
+  APP_SLUG: z.string().min(1).default('docs-side-service'),
+  /** Suffix of the pointer files and their MIME type, the intent type of Drive */
+  POINTER_SUFFIX: z.string().min(1).default('.docs-note'),
+  POINTER_MIME: z.string().min(1).default('application/vnd.twake.docs'),
+  /** Folder at the root of a Drive where the pointers of a person land */
+  POINTER_FOLDER: z.string().min(1).default('Docs'),
+
+  /** Workplace language codes to Docs ones, JSON object, over the defaults */
+  LANGUAGE_MAP_OVERRIDES: z.string().default('{}'),
+
+  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
+  HEALTH_PORT: positiveInt.default(8080)
+})
+
+export type Config = z.infer<typeof schema>
+
+export const loadConfig = (env: NodeJS.ProcessEnv = process.env): Config => {
+  const result = schema.safeParse(env)
+  if (!result.success) {
+    const keys = result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)
+    throw new Error(`invalid environment:\n${keys.join('\n')}`)
+  }
+  return result.data
+}

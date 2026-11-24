@@ -1,0 +1,30 @@
+{
+  "name": "twake-docs-side-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Side service of Docs in Twake Workplace: keeps the Drive pointers of the documents in step with their accesses",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "start": "node dist/main.js",
+    "dev": "node --watch --env-file-if-exists=.env src/main.ts"
+  },
+  "dependencies": {
+    "@linagora/rabbitmq-client": "^0.7.2",
+    "fastify": "^5.6.0",
+    "pino": "^10.0.0",
+    "postgres": "^3.4.9",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}
